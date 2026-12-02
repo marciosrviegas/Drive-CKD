@@ -1191,6 +1191,10 @@ if(!statin&&hasCkd&&!ascvd){
   }
 }
 if(egfr<15) addPriority('DRC G5: rever complicações, trajetória da função renal e plano de preparação para TSFR conforme contexto e preferências do doente.');
+// Prioridade específica para progressão rápida da função renal.
+if(rapidProgressionSelected){
+  addPriority('Progressão rápida da função renal — investigação prioritária: investigar a causa da deterioração da função renal, excluir LRA e identificar causas potencialmente reversíveis ou tratáveis. Considerar avaliação nefrológica prioritária, ajustada à magnitude e velocidade da deterioração, aos achados clínicos e à suspeita etiológica.');
+}
 // Em urgência eletrolítica grave, não apresentar ações terapêuticas não urgentes no resumo.
 // Mantêm-se a situação renal/KFRE e a conclusão de referenciação, mas as prioridades de rotina aguardam estabilização.
 const severeEmergency= kKnown&&(k>=6.0||k<2.5);
