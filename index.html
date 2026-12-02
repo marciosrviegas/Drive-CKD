@@ -1195,14 +1195,19 @@ if(egfr<15) addPriority('DRC G5: rever complicações, trajetória da função r
 // Mantêm-se a situação renal/KFRE e a conclusão de referenciação, mas as prioridades de rotina aguardam estabilização.
 const severeEmergency= kKnown&&(k>=6.0||k<2.5);
 let finalPriorities;
+// Perante progressão rápida, adiar recomendações terapêuticas nefrocardiometabólicas
+// até investigação etiológica e estabilização clínica; manter alertas de segurança/urgência.
+const prioritiesForSummary=rapidProgressionSelected
+  ? summaryPriorities.filter(x=>!(/IECA\/ARA II|iSGLT2|finerenona|AR GLP-1|Estatina:|terapêutica hipolipemiante/i.test(x)))
+  : summaryPriorities;
 if(severeEmergency){
-  finalPriorities=summaryPriorities.filter(x=>/Serviço de Urgência imediato|Avaliação urgente da hipercaliemia/.test(x)).slice(0,1);
+  finalPriorities=prioritiesForSummary.filter(x=>/Serviço de Urgência imediato|Avaliação urgente da hipercaliemia/.test(x)).slice(0,1);
 }else{
   // Mostrar até seis prioridades, reservando espaço para prevenção secundária por DCVA e planeamento de DRC G5.
-  const mustKeep=summaryPriorities.filter(x=>/DCVA estabelecida:|DRC G5:/.test(x));
-  const urgencyFirst=summaryPriorities.filter(x=>/🚨|urgente|hipercaliemia \(K 6,0|hipocaliemia \(K 2,5/i.test(x));
+  const mustKeep=prioritiesForSummary.filter(x=>/DCVA estabelecida:|DRC G5:/.test(x));
+  const urgencyFirst=prioritiesForSummary.filter(x=>/🚨|urgente|hipercaliemia \(K 6,0|hipocaliemia \(K 2,5/i.test(x));
   const selected=[...new Set([...urgencyFirst,...mustKeep])];
-  const others=summaryPriorities.filter(x=>!selected.includes(x));
+  const others=prioritiesForSummary.filter(x=>!selected.includes(x));
   finalPriorities=[...selected,...others.slice(0,Math.max(0,6-selected.length))];
 }
 if(finalPriorities.length) summary.push(`<div class="summary-subsection"><strong>Prioridades clínicas</strong><ul>${finalPriorities.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`);
