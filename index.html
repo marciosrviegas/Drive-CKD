@@ -953,7 +953,8 @@ const selectedSglt2Indications=[dm2Active?'DM2':null,hf?'insuficiência cardíac
 if(!Number.isFinite(egfr)||!Number.isFinite(acr)||!Number.isFinite(age)||!sex||(renalInputMode()==='egfr'&&get('egfr').value.trim()==='')||(renalInputMode()==='creatinine'&&get('creatinine').value.trim()==='')||get('acr').value.trim()===''||get('age').value.trim()===''){get('stage').textContent='—';get('classificationCaveat').classList.add('hidden');get('heroSub').textContent='Introduza TFGe ou creatinina, ACR, idade e sexo para iniciar a avaliação';get('riskPills').innerHTML='';get('urgent').classList.add('hidden');get('recommendations').innerHTML='';get('therapyTitle').classList.add('hidden');get('initialMessage').classList.remove('hidden');get('resultsContent').classList.add('hidden');get('referralSection').classList.add('hidden');get('summarySection').classList.add('hidden');get('clinicalSummary').innerHTML='';if(showPotassiumAlertBeforeFullAssessment(k))return;return}
 if(egfr<1||egfr>150||acr<0||age<18||age>100||!Number.isInteger(age)||(renalInputMode()==='creatinine'&&(!Number.isFinite(parseFloat(get('creatinine').value))||parseFloat(get('creatinine').value)<=0||(get('creatinineUnit').value==='mgdl'&&parseFloat(get('creatinine').value)>30)||(get('creatinineUnit').value==='umol'&&parseFloat(get('creatinine').value)>2652)))||(kKnown&&(!Number.isFinite(k)||k<1.0||k>7))){get('initialMessage').classList.remove('hidden');get('resultsContent').classList.add('hidden');get('referralSection').classList.add('hidden');get('summarySection').classList.add('hidden');get('initialMessage').innerHTML='<h3>Verifique os dados introduzidos</h3><p>Valores fora dos intervalos previstos: TFGe 1–150 mL/min/1,73 m² (se selecionada); creatinina positiva e plausível (se selecionada); ACR ≥0 mg/g; idade inteira entre 18–100 anos; potássio 1,0–7,0 mmol/L quando preenchido. Confirme os valores e volte a selecionar <strong>Avaliar</strong>.</p>';if(showPotassiumAlertBeforeFullAssessment(k))return;return}
 get('initialMessage').classList.add('hidden');get('resultsContent').classList.remove('hidden');get('therapyTitle').classList.remove('hidden');get('transversalGuidance').classList.remove('hidden');
-const g=egfr>=90?'G1':egfr>=60?'G2':egfr>=45?'G3a':egfr>=30?'G3b':egfr>=15?'G4':'G5',a=acr<30?'A1':acr<300?'A2':'A3';get('stage').textContent=`${g} · ${a}`;const renalContext=(g==='G1'||g==='G2')?(a==='A1'?'TFGe preservada · G1/G2 A1 não demonstra DRC por si só':'TFGe preservada · G1/G2 A2/A3 corresponde a DRC se a albuminúria for persistente ≥3 meses'):(a==='A3'?'Risco de progressão aumentado · integrar TFGe, albuminúria e KFRE':'Integrar TFGe, albuminúria, evolução e contexto clínico');get('heroSub').textContent=(renalInputMode()==='creatinine'?`TFGe estimada por CKD-EPI 2021: ${egfr.toFixed(0)} mL/min/1,73 m² · `:'')+renalContext;get('classificationCaveat').classList.remove('hidden');
+const g=egfr>=90?'G1':egfr>=60?'G2':egfr>=45?'G3a':egfr>=30?'G3b':egfr>=15?'G4':'G5',a=acr<30?'A1':acr<300?'A2':'A3';const rapidProgressionSelected=!!(get('refRapidEgfr')?.checked||get('refHemaProtein')?.checked);get('stage').textContent=`${g} · ${a}`;const renalContext=(g==='G1'||g==='G2')?(a==='A1'?'TFGe preservada · G1/G2 A1 não demonstra DRC por si só':'TFGe preservada · G1/G2 A2/A3 corresponde a DRC se a albuminúria for persistente ≥3 meses'):(a==='A3'?'Risco de progressão aumentado · integrar TFGe, albuminúria e KFRE':'Integrar TFGe, albuminúria, evolução e contexto clínico');get('heroSub').textContent=(renalInputMode()==='creatinine'?`TFGe estimada por CKD-EPI 2021: ${egfr.toFixed(0)} mL/min/1,73 m² · `:'')+renalContext;
+if(rapidProgressionSelected){get('heroSub').textContent+=' · valores atuais, em contexto de deterioração rápida';get('classificationCaveat').classList.remove('hidden');get('classificationCaveat').innerHTML='TFGe e ACR apresentados como descrição dos valores atuais. Perante deterioração rápida da função renal, a classificação G/A é provisória e não deve ser interpretada como estádio de DRC estável; excluir LRA e confirmar cronicidade após estabilização.';}get('classificationCaveat').classList.remove('hidden');
 let pills=[];if(dm1)pills.push('DM1');if(dm2)pills.push('DM2');if(hf)pills.push('IC');if(ascvd)pills.push('DCV aterosclerótica');if(obesity)pills.push('Obesidade');if(acr>=300)pills.push('A3');else if(acr>=30)pills.push('A2');if(kKnown&&k>=5)pills.push('K elevado');get('riskPills').innerHTML=pills.map(x=>`<span class="pill">${esc(x)}</span>`).join('');
 let rec=[];
  let priorities=[];
@@ -1078,12 +1079,11 @@ if(kKnown&&k>=6.5){rec=[{c:'red',t:'Prioridade clínica · hipercaliemia grave',
 if(kKnown&&k<2.5){rec=[{c:'red',t:'Prioridade clínica · hipocaliemia grave',p:'As recomendações terapêuticas não urgentes foram omitidas para não competir com a necessidade de avaliação imediata no Serviço de Urgência. Após estabilização, repetir a avaliação com dados atualizados.'}];get('therapyTitle').classList.add('hidden');}
 // Progressão rápida da função renal: priorizar investigação etiológica e adiar
 // recomendações de otimização nefrocardiometabólica até estabilização clínica.
-const rapidProgressionSelected=!!(get('refRapidEgfr')?.checked||get('refHemaProtein')?.checked);
 if(rapidProgressionSelected){
   get('therapyTitle').textContent='Progressão rápida da função renal — investigação prioritária';
   rec=rec.filter(r=>!/ieca\/ara|sglt2i|isglt2|estatina/i.test(r.t+' '+r.p));
   rec.unshift(
-    {c:'amber',t:'Progressão rápida da função renal — investigação prioritária',p:'Investigar a causa da deterioração da função renal, excluir LRA e identificar causas potencialmente reversíveis ou tratáveis. Considerar avaliação nefrológica urgente perante suspeita de glomerulonefrite rapidamente progressiva ou outra situação potencialmente grave.'},
+    {c:'amber',t:'Progressão rápida da função renal — investigação prioritária',p:'Investigar a causa da deterioração da função renal, excluir LRA e identificar causas potencialmente reversíveis ou tratáveis. A presença de hematoproteinúria associada à deterioração renal constitui um sinal de alarme e deve motivar avaliação nefrológica muito urgente, pela possibilidade de glomerulonefrite rapidamente progressiva ou outra doença renal potencialmente grave.'},
     {c:'',t:'Otimização terapêutica nefrocardiometabólica',p:'A otimização da terapêutica nefroprotetora e cardiovascular deverá ser reavaliada após investigação da causa da deterioração da função renal e estabilização clínica, considerando posteriormente as indicações e contraindicações individuais.'}
   );
 }else{
@@ -1094,7 +1094,8 @@ const therapyRank=r=>{const t=(r.t+' '+r.p).toLowerCase();if(/ieca\/ara|ieca\/ar
 rec=rec.map((r,i)=>({...r,_originalIndex:i})).sort((a,b)=>therapyRank(a)-therapyRank(b)||a._originalIndex-b._originalIndex);
 get('recommendations').innerHTML=rec.map(r=>`<div class="recommend ${r.c}"><h3>${esc(r.t)}</h3><p>${esc(r.p)}</p></div>`).join('')||'<div class="recommend"><h3>Sem alerta específico</h3><p>Rever progressão da DRC, risco cardiovascular, complicações e preparação para terapêutica de substituição renal.</p></div>';
 let risk2=null,risk5=null;
-if(age>=18&&age<=100&&egfr>=15&&egfr<60&&acr>0){
+if(rapidProgressionSelected){get('kfre').className='recommend amber';get('kfre').innerHTML='<h3>KFRE — não interpretável neste contexto</h3><p>A estimativa do risco de falência renal não deve ser utilizada perante deterioração rápida da função renal. Reavaliar após investigação etiológica e estabilização clínica.</p>';}
+else if(age>=18&&age<=100&&egfr>=15&&egfr<60&&acr>0){
 const male=sex==='male'?1:0;
 // KFRE 4 variáveis: ACR introduzida diretamente em mg/g.
 // Coeficientes e escala de ACR conforme a equação não norte-americana original.
@@ -1110,7 +1111,9 @@ get('kfre').innerHTML='<h3>KFRE 4 variáveis · calibração '+label+'</h3><p>Ri
 // Resumo clínico integrado: informação renal, risco, prioridades acionáveis, manutenção e referenciação.
 let summary=[];
 if(renalInputMode()==='creatinine') summary.push(`<p><strong>TFGe:</strong> estimada por CKD-EPI 2021 em ${egfr} mL/min/1,73 m², a partir da creatinina, idade e sexo.</p>`);
-if((g==='G1'||g==='G2')&&a==='A1'){
+if(rapidProgressionSelected){
+  summary.push(`<p><strong>Situação renal:</strong> valores atuais ${g} ${a}. Perante deterioração rápida da função renal, esta classificação é provisória e não deve ser interpretada como estádio de DRC estável. Excluir LRA, investigar a causa e confirmar a situação renal após estabilização.</p>`);
+}else if((g==='G1'||g==='G2')&&a==='A1'){
   summary.push('<p><strong>Situação renal:</strong> TFGe preservada (G1–G2), A1. Estes dados, isoladamente, não demonstram DRC; confirmar outros marcadores de lesão renal, antecedentes e cronicidade.</p>');
 }else if((g==='G1'||g==='G2')&&(a==='A2'||a==='A3')){
   summary.push(`<p><strong>Situação renal:</strong> padrão ${g} ${a}; considerar DRC se a albuminúria persistir ≥3 meses ou existir outro marcador de lesão renal crónica. Confirmar persistência e causas transitórias.</p>`);
@@ -1120,7 +1123,9 @@ if((g==='G1'||g==='G2')&&a==='A1'){
     : `DRC ${g} ${a}. Interpretar em conjunto com a evolução da TFGe, albuminúria, comorbilidades e contexto clínico.`;
   summary.push(`<p><strong>Situação renal:</strong> ${renalMsg}</p>`);
 }
-if(risk2!==null&&risk5!==null){
+if(rapidProgressionSelected){
+  summary.push('<p><strong>KFRE:</strong> não interpretável perante deterioração rápida da função renal. Reavaliar após investigação etiológica e estabilização clínica.</p>');
+}else if(risk2!==null&&risk5!==null){
   let riskLabel=risk2>=.40?'muito elevado':risk5>=.05?'elevado':risk2>=.10?'aumentado':risk5>=.03?'intermédio':'baixo';
   summary.push(`<p><strong>Risco renal (KFRE):</strong> ${riskLabel}; ${(risk2*100).toFixed(1)}% aos 2 anos e ${(risk5*100).toFixed(1)}% aos 5 anos. Complementa a avaliação clínica, mas não determina a prioridade de referenciação.</p>`);
 }else if(egfr>=60){
@@ -1130,7 +1135,7 @@ if(risk2!==null&&risk5!==null){
 }else{
   summary.push('<p><strong>KFRE:</strong> não calculável com os dados introduzidos; confirmar idade, sexo, TFGe e ACR.</p>');
 }
-summary.push('<p class="interpretation-note"><strong>Interpretação dos resultados:</strong> classificação baseada nos valores introduzidos, assumindo função renal estável. Um resultado isolado não confirma DRC; as alterações devem persistir durante pelo menos 3 meses. A classificação e a estimativa de risco não devem ser interpretadas em contexto de deterioração aguda da função renal.</p>');
+if(rapidProgressionSelected){summary.push('<p class="interpretation-note"><strong>Interpretação dos resultados:</strong> perante progressão rápida, a classificação G/A é apenas descritiva dos valores atuais e não confirma um estádio de DRC estável. A KFRE não é interpretável neste contexto. Reavaliar após investigação etiológica e estabilização clínica.</p>');}else{summary.push('<p class="interpretation-note"><strong>Interpretação dos resultados:</strong> classificação baseada nos valores introduzidos, assumindo função renal estável. Um resultado isolado não confirma DRC; as alterações devem persistir durante pelo menos 3 meses. A classificação e a estimativa de risco não devem ser interpretadas em contexto de deterioração aguda da função renal.</p>');}
 // Construir as prioridades do resumo de novo: não herdar mensagens duplicadas nem transformar manutenção em prioridade.
 const summaryPriorities=[];
 const addPriority=(x)=>{if(x&&!summaryPriorities.includes(x))summaryPriorities.push(x)};
