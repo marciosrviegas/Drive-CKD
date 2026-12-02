@@ -1083,7 +1083,7 @@ if(rapidProgressionSelected){
   get('therapyTitle').textContent='Progressão rápida da função renal — investigação prioritária';
   rec=rec.filter(r=>!/ieca\/ara|sglt2i|isglt2|estatina/i.test(r.t+' '+r.p));
   rec.unshift(
-    {c:'amber',t:'Progressão rápida da função renal — investigação prioritária',p:'Investigar a causa da deterioração da função renal, excluir LRA e identificar causas potencialmente reversíveis ou tratáveis. A presença de hematoproteinúria associada à deterioração renal constitui um sinal de alarme e deve motivar avaliação nefrológica muito urgente, pela possibilidade de glomerulonefrite rapidamente progressiva ou outra doença renal potencialmente grave.'},
+    {c:'amber',t:'Progressão rápida da função renal — investigação prioritária',p:`Investigar a causa da deterioração da função renal, excluir LRA e identificar causas potencialmente reversíveis ou tratáveis. ${get('refHemaProtein')?.checked ? 'A presença de hematoproteinúria associada à deterioração renal constitui um sinal de alarme e deve motivar avaliação nefrológica muito urgente, pela possibilidade de glomerulonefrite rapidamente progressiva ou outra doença renal potencialmente grave.' : 'Considerar avaliação nefrológica prioritária, ajustada à magnitude e velocidade da deterioração, aos achados clínicos e à suspeita etiológica.'}`},
     {c:'',t:'Otimização terapêutica nefrocardiometabólica',p:'A otimização da terapêutica nefroprotetora e cardiovascular deverá ser reavaliada após investigação da causa da deterioração da função renal e estabilização clínica, considerando posteriormente as indicações e contraindicações individuais.'}
   );
 }else{
